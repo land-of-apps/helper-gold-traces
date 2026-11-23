@@ -1,0 +1,28 @@
+[
+  {
+    "id": "AI-08",
+    "name": "agent-added cache with no invalidation path",
+    "family": "F",
+    "repo": "antiwork/helper",
+    "repo_kind": "full-stack app with database",
+    "database": "drizzle,migrations",
+    "stars": 641,
+    "language": "TypeScript",
+    "license": "MIT",
+    "pr_url": "https://github.com/antiwork/helper/pull/806",
+    "pr_title": "Fix open count setData missing invalidate call",
+    "merged": true,
+    "agent": "Devin",
+    "files": [
+      "app/(dashboard)/[category]/list/conversationListContext.tsx"
+    ],
+    "what_was_seen": "removeConversationFromList wrote a decremented open count into the tRPC query cache with setData and stopped there. Every other mutation path in the dashboard follows setData with invalidate so the server value replaces the guess, and the open count query has a stale time, so the optimistic number was served until the next unrelated refetch and drifted from the real count after several removals. The fix adds the invalidate call right after setData. At run time the sidebar count was wrong by the number of removals since the last full refetch.",
+    "hunk": "           [input.category]: data[input.category] - 1,\n         };\n       });\n+      utils.mailbox.openCount.invalidate();\n     }\n   };",
+    "kind": "fixes",
+    "confidence": "medium",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": null,
+    "source": "AIDev full-stack trigger scan"
+  }
+]
