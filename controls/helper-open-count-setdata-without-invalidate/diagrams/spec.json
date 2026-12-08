@@ -1,0 +1,41 @@
+{
+ "summary": "Helper is a customer support inbox. When a conversation is removed from a list, the dashboard lowers the 'open' count in its browser cache as a guess, but unlike every other update path it never asks the server for the real number afterwards. The sidebar count drifts from the truth by one with each removal until something else refreshes it. PR 806 adds the missing refresh. **Data correctness, caching.** Control case (fixed upstream); captured from the crawl record only.",
+ "flow": {
+  "title": "What goes wrong before the fix",
+  "steps": [
+   {
+    "title": "An agent closes or moves a conversation",
+    "sub": "removeConversationFromList"
+   },
+   {
+    "title": "The open count is lowered by one in the cache",
+    "sub": "openCount.setData: an optimistic guess",
+    "tone": "good"
+   },
+   {
+    "title": "No invalidate() follows",
+    "sub": "Every other path re-asks the server; this one does not",
+    "tone": "bad"
+   },
+   {
+    "title": "The guess is served until an unrelated refetch",
+    "sub": ""
+   }
+  ],
+  "looks": {
+   "title": "What the sidebar shows",
+   "value": "Open: 12",
+   "sub": "Looks up to date",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Count drifts",
+   "sub": "Off by the number of removals since the last refetch",
+   "tone": "bad"
+  },
+  "caption": "From the crawl record of PR 806 (antiwork/helper), conversationListContext.tsx removeConversationFromList. The source was not reachable from here; see the README."
+ },
+ "diagrams": [],
+ "noRecording": "This case was captured from the crawl record only: the upstream repository could not be cloned from this environment, so the code and fix have not been read directly. The defect also lives in the browser cache, which the server-side AppMap recorders do not see."
+}

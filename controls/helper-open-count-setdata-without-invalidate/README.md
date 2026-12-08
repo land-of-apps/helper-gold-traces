@@ -1,6 +1,26 @@
 # Helper: `removeConversationFromList` writes the open count with `setData` and never invalidates it
 
-    upstream       antiwork/helper
+<!-- cover:start -->
+## At a glance
+
+Helper is a customer support inbox. When a conversation is removed from a list, the dashboard lowers the 'open' count in its browser cache as a guess, but unlike every other update path it never asks the server for the real number afterwards. The sidebar count drifts from the truth by one with each removal until something else refreshes it. PR 806 adds the missing refresh. **Data correctness, caching.** Control case (fixed upstream); captured from the crawl record only.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## Recordings
+
+This case was captured from the crawl record only: the upstream repository could not be cloned from this environment, so the code and fix have not been read directly. The defect also lives in the browser cache, which the server-side AppMap recorders do not see.
+
+How it could be recorded: [Recording](#recording).
+
+## Where to look
+
+The defect and the fix are described in the sections below.
+
+---
+<!-- cover:end -->
+
+upstream       antiwork/helper
     what it is     Customer support inbox. A Next.js dashboard reads from a tRPC API through
                    TanStack Query. The sidebar shows an open conversation count per
                    category
